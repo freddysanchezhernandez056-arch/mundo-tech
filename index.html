@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mundo-Tech.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --glass-bg: rgba(255,255,255,0.12);
+  --glass-border: rgba(255,255,255,0.25);
+  --accent: #0a84ff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  background: radial-gradient(circle at 20% 20%, #1e3a8a, #020617 60%);
+  overflow:hidden;
+  color:white;
+}
+
+/* BLOBS LIQUID */
+.blob{
+  position:absolute;
+  width:320px;
+  height:320px;
+  background: radial-gradient(circle, #38bdf8, transparent 70%);
+  filter: blur(80px);
+  animation: float 12s infinite alternate ease-in-out;
+}
+.blob.one{top:-80px;left:-80px}
+.blob.two{bottom:-100px;right:-100px;animation-duration:16s}
+
+@keyframes float{
+  from{transform:translateY(0)}
+  to{transform:translateY(60px)}
+}
+
+/* CONTENEDOR GLASS */
+.wrapper{
+  position:relative;
+  z-index:1;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.card{
+  width:100%;
+  max-width:380px;
+  padding:28px;
+  border-radius:26px;
+  background:var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border:1px solid var(--glass-border);
+  box-shadow:0 30px 60px rgba(0,0,0,.45);
+  animation: enter .6s ease;
+}
+
+@keyframes enter{
+  from{opacity:0;transform:scale(.95)}
+  to{opacity:1;transform:scale(1)}
+}
+
+h1{
+  text-align:center;
+  margin:0 0 6px;
+  font-size:26px;
+  font-weight:600;
+}
+
+.subtitle{
+  text-align:center;
+  opacity:.75;
+  margin-bottom:22px;
+  font-size:14px;
+}
+
+input{
+  width:100%;
+  padding:15px;
+  margin-bottom:14px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(0,0,0,.25);
+  color:white;
+  font-size:15px;
+  outline:none;
+}
+
+input::placeholder{color:rgba(255,255,255,.8)}
+
+button{
+  width:100%;
+  padding:15px;
+  border-radius:18px;
+  border:none;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+
+button:active{transform:scale(.96)}
+
+.btn-main{
+  background:var(--accent);
+  color:white;
+  box-shadow:0 10px 30px rgba(10,132,255,.5);
+}
+
+.btn-alt{
+  margin-top:12px;
+  background:rgba(255,255,255,.15);
+  color:white;
+}
+
+.hidden{display:none}
+
+.content{
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="blob one"></div>
+<div class="blob two"></div>
+
+<div class="wrapper">
+
+  <!-- LOGIN -->
+  <div class="card" id="loginBox">
+    <h1>Bienvenido a Mundo-Tech.</h1>
+    <div class="subtitle">Tecnología • Apps • Mundo móvil</div>
+
+    <input id="email" type="email" placeholder="Correo electrónico">
+    <input id="password" type="password" placeholder="Contraseña">
+
+    <button class="btn-main" onclick="login()">Entrar</button>
+    <button class="btn-alt" onclick="register()">Crear cuenta</button>
+  </div>
+
+  <!-- CONTENIDO -->
+  <div class="card hidden" id="contentBox">
+    <div class="content">
+      <h1>Sesión iniciada 🚀</h1>
+      <p class="subtitle" id="userEmail"></p>
+      <button class="btn-main" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+/* 🔥 PEGA AQUÍ TU CONFIG DE FIREBASE */
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_DOMINIO.firebaseapp.com",
+  projectId: "TU_PROJECT_ID",
+  appId: "TU_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+window.login = () =>{
+  signInWithEmailAndPassword(auth,email.value,password.value)
+  .catch(e=>alert(e.message));
+}
+
+window.register = () =>{
+  createUserWithEmailAndPassword(auth,email.value,password.value)
+  .catch(e=>alert(e.message));
+}
+
+window.logout = ()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+  if(user){
+    loginBox.classList.add("hidden");
+    contentBox.classList.remove("hidden");
+    userEmail.textContent = user.email;
+  }else{
+    loginBox.classList.remove("hidden");
+    contentBox.classList.add("hidden");
+  }
+});
+</script>
+
+</body>
+</html>
